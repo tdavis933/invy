@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Invy</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Invy">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#F4F3EE" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121611" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+@font-face{font-family:'Barlow Condensed';font-weight:700;font-display:swap;src:url(fonts/barlow-700.woff2) format('woff2')}
+@font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(fonts/inter-400.woff2) format('woff2')}
+@font-face{font-family:Inter;font-weight:500;font-display:swap;src:url(fonts/inter-500.woff2) format('woff2')}
+@font-face{font-family:Inter;font-weight:600;font-display:swap;src:url(fonts/inter-600.woff2) format('woff2')}
+:root{color-scheme:light dark;--bg:light-dark(#F4F3EE,#121611);--card:light-dark(#FFFFFF,#1C221A);--ink:light-dark(#1B1F1A,#E9EDE4);--mut:light-dark(#555B50,#AEB6A6);--line:light-dark(#E2E0D6,#2E362B);--ol:light-dark(#3F5232,#A9C291);--onol:light-dark(#FFFFFF,#10150E);--amb:light-dark(#8A3B00,#F2C48D);--ambg:light-dark(#FDEBD3,#3D2A12);--red:light-dark(#9B1C1C,#F4A9A6);--redg:light-dark(#FDE2E1,#3D1716);--blu:light-dark(#173A85,#B9CDF5);--blug:light-dark(#DCE6FA,#16264A);--ok:light-dark(#2F4223,#BFD3AE);--okg:light-dark(#E4EBDD,#223020);--chip:light-dark(#ECEAE2,#2A3127)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,.cond{font-family:'Barlow Condensed',Inter,sans-serif;font-weight:700;letter-spacing:.03em;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ol);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{max-width:560px;margin:0 auto;min-height:100vh;padding:calc(20px + env(safe-area-inset-top)) 18px calc(120px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:18px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{font-size:32px}
+.ib{width:44px;height:44px;border-radius:22px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;flex:none}
+.ib svg,.nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn{min-height:48px;border-radius:14px;border:0;background:var(--ol);color:var(--onol);font-weight:600;padding:0 18px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.warn{background:var(--redg);color:var(--red)}
+.btn.wide{width:100%}
+.btn.sm{min-height:38px;padding:0 14px;border-radius:19px;font-size:14px}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap;background:var(--chip);color:var(--mut)}
+.p-red{background:var(--redg);color:var(--red)}.p-amb{background:var(--ambg);color:var(--amb)}.p-blu{background:var(--blug);color:var(--blu)}.p-ok{background:var(--okg);color:var(--ok)}
+.sec{font-size:18px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mut{color:var(--mut);font-size:14px}
+.list{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.row{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 14px;border-top:1px solid var(--line);min-height:60px}
+.row:first-child{border-top:0}
+.row .main{all:unset;flex:1;display:flex;flex-direction:column;gap:1px;cursor:pointer;min-height:44px;justify-content:center}
+.row .main:focus-visible{outline:3px solid var(--ol)}
+.nm{font-weight:600;font-size:15px;overflow-wrap:anywhere}
+.used{min-height:40px;min-width:64px;border-radius:20px;border:1px solid var(--line);background:transparent;font-size:13px;font-weight:600;color:var(--ol)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips.scroll{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.chip{flex:none;min-height:38px;padding:0 14px;border-radius:19px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:500}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip.dash{border-style:dashed;background:transparent;color:var(--ol);font-weight:600}
+.empty{text-align:center;padding:28px 16px;color:var(--mut);background:var(--card);border:1px dashed var(--line);border-radius:16px}
+</style>
+<style>
+.sit{display:flex;flex-direction:column;gap:10px;background:#22291F;color:#E9EDE4;border-radius:18px;padding:16px 18px;border:0;text-align:left;width:100%}
+.sit .h{display:flex;justify-content:space-between;align-items:center}
+.sit .cnt{display:flex;gap:8px;flex-wrap:wrap}
+.sit .cnt span{font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.spot{all:unset;cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:6px;min-height:92px}
+.spot:focus-visible{outline:3px solid var(--ol)}
+.spot.temp{border-style:dashed}
+.spot b{font-size:16px;overflow-wrap:anywhere}
+.spot .pill{align-self:flex-start}
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:6px 8px calc(10px + env(safe-area-inset-bottom));z-index:5}
+.nav div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center}
+.nav button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:500;color:var(--mut);min-height:48px;justify-content:center}
+.nav button.on{color:var(--ol);font-weight:600}
+.nav button.add{justify-self:center;width:54px;height:54px;border-radius:27px;background:var(--ol);color:var(--onol)}
+.nav button:focus-visible{outline:3px solid var(--ol)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column}
+.tile .cond{font-size:34px}
+.tmpl{all:unset;cursor:pointer;min-height:96px;border-radius:16px;border:1px solid var(--line);background:var(--card);padding:14px;display:flex;flex-direction:column;justify-content:flex-end;gap:2px}
+.tmpl.on{border:2px solid var(--ol);background:var(--okg)}
+.tmpl:focus-visible{outline:3px solid var(--ol)}
+.note{display:flex;gap:12px;align-items:flex-start;background:#22291F;color:#E9EDE4;border-radius:16px;padding:14px 16px;font-size:14px}
+</style>
+<style>
+.ov{position:fixed;inset:0;background:rgba(10,12,9,.5);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:560px;max-height:92vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:18px 18px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px}
+.sheet .sh{display:flex;justify-content:space-between;align-items:center}
+.sheet h2{font-size:26px}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--mut)}
+input[type=text],input[type=number],input[type=date],input[type=time],select,textarea{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:16px;width:100%}
+textarea{padding:10px 12px;min-height:140px;font-size:13px;font-family:ui-monospace,monospace}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px}
+.chk input{width:22px;height:22px;accent-color:var(--ol)}
+.dlg{background:var(--bg);margin:auto 18px;border-radius:20px;padding:20px;max-width:400px;width:100%;display:flex;flex-direction:column;gap:14px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));background:#22291F;color:#E9EDE4;border-radius:14px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:12px;z-index:30;font-size:14px;width:max-content;max-width:calc(100% - 32px)}
+.toast button{min-height:40px;border:0;border-radius:10px;background:#F2C48D;color:#2A1700;font-weight:600;padding:0 14px}
+.audit{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:28px 20px;display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center;min-height:240px;justify-content:center}
+.audit .cond{font-size:40px;overflow-wrap:anywhere}
+.warnbar{background:var(--ambg);color:var(--amb);border-radius:12px;padding:10px 14px;font-size:14px}
+</style>
+<div id="app"><h1 class="brand">INVY</h1><p class="mut">Loading…</p></div>
+
+<script>
+{
+const KEY='invy.v1';
+const DEF_CATS=['Protein','Dairy','Veggies','Fruit','Leftovers','Misc'];
+const SUG_CATS=['Meal prep','Condiments & sauces','Drinks','Bread','Snacks','Frozen meals','Batteries','First aid','Cables','Tools'];
+const SPOT_SUG=[['Fridge',2],['Freezer',21],['Pantry',7],['Chest freezer',21],['Ice chest',1,1],['Emergency water',30],['Emergency food',30],['Medicine cabinet',30],['Garage',0],['Work van',0],['Safe',0]];
+const TEMPLATES=[
+ {id:'kitchen',n:'Kitchen',s:'Fridge, freezer, pantry',spots:['Fridge','Freezer','Pantry']},
+ {id:'camp',n:'Camping',s:'Ice chest, gear bins',spots:['Ice chest','Gear bins']},
+ {id:'prep',n:'Emergency prep',s:'Water, food, batteries',spots:['Emergency water','Emergency food']},
+ {id:'van',n:'Work van',s:'Cable, parts, tools',spots:['Work van']},
+ {id:'wh',n:'Warehouse',s:'Aisles, shelves, bins',spots:['Shelf A','Shelf B']}];
+const EXP=[['None',null],['3 days',3],['1 week',7],['2 weeks',14],['1 month',30],['3 months',90],['6 months',180],['1 year',365]];
+const UNITS=['count','lb','oz','gal','pack','box','bag','ft','$'];
+const ALERTS=[[0,'No expiry alerts'],[1,'1 day before'],[2,'2 days before'],[3,'3 days before'],[7,'1 week before'],[14,'2 weeks before'],[21,'3 weeks before'],[30,'1 month before']];
+const IC={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',find:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',plus:'<path d="M12 5v14M5 12h14"/>',sit:'<path d="M4 6h16M4 12h10M4 18h6"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',back:'<path d="M15 6l-6 6 6 6"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',dots:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'};
+const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
+const pad=n=>String(n).padStart(2,'0');
+const ds=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today=()=>ds(new Date());
+const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return ds(d)};
+const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const daysUntil=s=>{const t=new Date();t.setHours(0,0,0,0);return Math.round((pd(s)-t)/864e5)};
+const nice=s=>pd(s).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+
+let storageOk=true;
+function fresh(){const L={id:uid(),name:'Home'};return{v:1,locations:[L],cur:L.id,spots:[],items:[],cats:DEF_CATS.slice(),usuals:{},settings:{time:'08:00'},onboarded:false}}
+function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);if(o&&o.v===1)return o}}catch(e){storageOk=false}return fresh()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){storageOk=false}}
+let S=load();
+const ui={view:S.onboarded?'home':'onboard',spot:null,filter:'All',sheet:null,form:{},confirm:null,toast:null,audit:null,q:'',sel:new Set(['kitchen']),sample:true};
+
+const spotById=id=>S.spots.find(s=>s.id===id);
+const locById=id=>S.locations.find(l=>l.id===id);
+const curSpots=()=>S.spots.filter(s=>s.loc===S.cur);
+const itemsIn=id=>S.items.filter(i=>i.spot===id);
+const alertFor=n=>{const f=SPOT_SUG.find(x=>x[0].toLowerCase()===n.toLowerCase());return f?f[1]:(/shelf|bin|aisle/i.test(n)?0:3)};
+function status(it){const sp=spotById(it.spot);const low=it.min!==''&&it.min!=null&&Number(it.qty)<=Number(it.min);if(it.exp){const d=daysUntil(it.exp);if(d<0)return'expired';if(sp&&sp.alert>0&&d<=sp.alert)return'soon';if(d<=0)return'soon'}return low?'low':'ok'}
+function badge(it){const st=status(it);if(st==='low')return`<span class="pill p-blu">Low</span>`;if(!it.exp)return'';const d=daysUntil(it.exp);let t;
+ if(d<0)t='Expired';else if(d===0)t='Today';else if(d===1)t='Tomorrow';else if(d<14)t=`${d} days`;else if(d<60)t=`${Math.round(d/7)} wks`;else t=`${Math.round(d/30)} mo`;
+ const c=st==='expired'?'p-red':st==='soon'?'p-amb':st==='low'?'p-blu':'';return`<span class="pill ${c}">${t}</span>`}
+const qtyTxt=it=>{if(it.qty===''||it.qty==null)return'';if(it.unit==='$')return'$'+it.qty;return it.unit&&it.unit!=='count'?`${it.qty} ${it.unit}`:`${it.qty}`};
+const meta=(it,withSpot)=>{const p=[];if(withSpot){const sp=spotById(it.spot);if(sp)p.push(sp.name+' · '+(locById(sp.loc)?.name||''))}else if(it.cat)p.push(it.cat);const q=qtyTxt(it);if(q)p.push(q);return esc(p.join(' · '))};
+function attention(){const out={expired:[],soon:[],low:[]};S.items.forEach(i=>{const st=status(i);if(out[st])out[st].push(i)});const by=(a,b)=>(a.exp||'9')<(b.exp||'9')?-1:1;out.expired.sort(by);out.soon.sort(by);return out}
+
+/* ---------- views ---------- */
+function vOnboard(){return`
+<div style="display:flex;flex-direction:column;gap:8px;padding-top:24px">
+ <span class="cond" style="font-size:16px;color:var(--ol);letter-spacing:.1em">WELCOME TO INVY</span>
+ <h1 style="font-size:42px">What are you keeping track of?</h1>
+ <p class="mut" style="margin:0;font-size:15px">Pick any that fit. You can rename, delete or add your own spots anytime.</p>
+</div>
+<div class="grid">${TEMPLATES.map(t=>`<button class="tmpl ${ui.sel.has(t.id)?'on':''}" data-act="tmpl" data-id="${t.id}" aria-pressed="${ui.sel.has(t.id)}"><b>${t.n}</b><span class="mut" style="font-size:12px">${t.s}</span></button>`).join('')}
+<button class="tmpl" data-act="blank" style="border-style:dashed"><b>Start blank</b><span class="mut" style="font-size:12px">Name your own spots</span></button></div>
+<label class="chk"><input type="checkbox" data-act="sample" ${ui.sample?'checked':''}> Add a few sample items so I can try it out</label>
+<div class="note">${svg('lock').replace('<svg','<svg style="width:22px;height:22px;flex:none;fill:none;stroke:#F2C48D;stroke-width:2"')}<span>Everything stays on this phone. No account, no sign-up, nothing sent anywhere.</span></div>
+<button class="btn wide" data-act="start">Continue${ui.sel.size?` with ${ui.sel.size} selected`:''}</button>`}
+
+function sitCard(){const a=attention();const n=a.expired.length+a.soon.length;const first=[...a.expired,...a.soon][0];let msg='All clear. Nothing expiring, nothing low.';
+ if(first){const d=daysUntil(first.exp);msg=`${esc(first.name)} ${d<0?'expired':d===0?'expires today':d===1?'expires tomorrow':'expires '+nice(first.exp)}.`}else if(a.low[0])msg=`${esc(a.low[0].name)} is running low.`;
+ return`<button class="sit" data-act="go" data-v="sitrep"><span class="h"><span class="cond" style="font-size:22px;letter-spacing:.08em">SITREP</span><span style="font-size:12px;color:#B5BDAD">Daily at ${esc(fmtTime(S.settings.time))}</span></span>
+ <span class="cnt">${a.expired.length?`<span style="background:#F4A9A6;color:#3D0B0A">${a.expired.length} expired</span>`:''}${a.soon.length?`<span style="background:#F2C48D;color:#3A1F00">${a.soon.length} expiring</span>`:''}${a.low.length?`<span style="background:#B9CDF5;color:#0E2350">${a.low.length} low</span>`:''}${!n&&!a.low.length?`<span style="background:#BFD3AE;color:#1D2A15">All clear</span>`:''}</span>
+ <span style="font-size:14px;color:#D6DCCF">${msg}</span><span style="font-size:13px;font-weight:600;color:#F2C48D">Full sitrep →</span></button>`}
+const fmtTime=t=>{const [h,m]=t.split(':').map(Number);return`${(h%12)||12}:${pad(m)} ${h<12?'AM':'PM'}`};
+
+function spotPill(sp){const its=itemsIn(sp.id);const st=its.map(status);const e=st.filter(s=>s==='expired').length,so=st.filter(s=>s==='soon').length,lo=st.filter(s=>s==='low').length;
+ if(e)return`<span class="pill p-red">${e} expired</span>`;if(so)return`<span class="pill p-amb">${so} expiring</span>`;if(lo)return`<span class="pill p-blu">${lo} low</span>`;
+ if(sp.temp)return`<span class="pill">Until ${nice(sp.temp)}</span>`;return its.length?`<span class="pill p-ok">All clear</span>`:`<span class="pill">Empty</span>`}
+
+function vHome(){const sps=curSpots();return`
+<div class="top"><div><h1 class="brand">INVY</h1>
+ <select id="loc" aria-label="Location" style="min-height:36px;width:auto;border:0;background:transparent;padding:0 4px 0 0;font-weight:600;color:var(--mut);font-size:15px">${S.locations.map(l=>`<option value="${l.id}" ${l.id===S.cur?'selected':''}>${esc(l.name)}</option>`).join('')}<option value="__new">+ New location…</option></select></div>
+ <button class="ib" data-act="go" data-v="find" aria-label="Find an item">${svg('find')}</button></div>
+${storageOk?'':'<div class="warnbar">This browser isn\'t letting Invy save. Changes will be lost when you close the page.</div>'}
+${sitCard()}
+<div class="sec"><h2 style="font-size:22px">STORAGE SPOTS</h2><button class="btn sm" data-act="addspot">${svg('plus').replace('<svg','<svg style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4"')}Add spot</button></div>
+${sps.length?`<div class="grid">${sps.map(sp=>`<button class="spot ${sp.temp?'temp':''}" data-act="spot" data-id="${sp.id}"><b>${esc(sp.name)}</b><span class="mut" style="font-size:13px">${itemsIn(sp.id).length} item${itemsIn(sp.id).length===1?'':'s'}</span>${spotPill(sp)}</button>`).join('')}</div>`
+ :`<div class="empty">No storage spots here yet.<br>Tap <b>Add spot</b> to make one: a fridge, a safe, a bin in the garage.</div>`}`}
+
+function itemRow(it,withSpot){return`<div class="row"><button class="main" data-act="edit" data-id="${it.id}"><span class="nm">${esc(it.name)}</span><span class="mut" style="font-size:12px">${meta(it,withSpot)}</span></button>${badge(it)}<button class="used" data-act="used" data-id="${it.id}" aria-label="Mark ${esc(it.name)} used">Used</button></div>`}
+
+function vSpot(){const sp=spotById(ui.spot);if(!sp){ui.view='home';return vHome()}
+ const all=itemsIn(sp.id);const cats=[...new Set(all.map(i=>i.cat).filter(Boolean))];if(ui.filter!=='All'&&!cats.includes(ui.filter))ui.filter='All';
+ const its=all.filter(i=>ui.filter==='All'||i.cat===ui.filter).sort((a,b)=>(a.exp||'9999')<(b.exp||'9999')?-1:(a.exp||'9999')>(b.exp||'9999')?1:a.name.localeCompare(b.name));
+ const need=its.filter(i=>status(i)!=='ok'),good=its.filter(i=>status(i)==='ok');
+ return`
+<div class="top"><button class="ib" data-act="go" data-v="home" aria-label="Back">${svg('back')}</button><button class="ib" data-act="editspot" aria-label="Spot settings">${svg('dots')}</button></div>
+<div><h1 style="font-size:40px">${esc(sp.name.toUpperCase())}</h1><span class="mut">${esc(locById(sp.loc)?.name||'')} · ${all.length} item${all.length===1?'':'s'}${sp.temp?' · until '+nice(sp.temp):''} · On this phone only</span></div>
+${cats.length>1?`<div class="chips scroll">${['All',...cats].map(c=>`<button class="chip ${ui.filter===c?'on':''}" data-act="filter" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:''}
+${all.length?'':`<div class="empty">Nothing in ${esc(sp.name)} yet. Tap <b>+</b> below to add something.</div>`}
+${need.length?`<div class="sec"><span class="cond" style="font-size:17px;color:var(--amb);letter-spacing:.08em">NEEDS ATTENTION</span></div><div class="list">${need.map(i=>itemRow(i)).join('')}</div>`:''}
+${good.length?`<div class="sec"><span class="cond" style="font-size:17px;color:var(--ok);letter-spacing:.08em">GOOD</span>${all.length>1?`<button class="btn ghost sm" data-act="audit">Quick audit</button>`:''}</div><div class="list">${good.map(i=>itemRow(i)).join('')}</div>`:''}
+${!good.length&&all.length>1?`<button class="btn ghost" data-act="audit">Quick audit</button>`:''}`}
+
+function vSitrep(){const a=attention();const sect=(t,c,arr)=>arr.length?`<span class="cond" style="font-size:17px;letter-spacing:.08em;color:var(${c})">${t}</span><div class="list">${arr.map(i=>itemRow(i,true)).join('')}</div>`:'';
+ const n=a.expired.length+a.soon.length+a.low.length;
+ return`<div class="top"><h1 style="font-size:52px;letter-spacing:.06em">SITREP</h1><span class="mut">${new Date().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}</span></div>
+<p style="margin:-8px 0 0" class="mut">${n?`${n} thing${n===1?' needs':'s need'} attention across all locations.`:'All clear across all locations.'}</p>
+<div class="tiles"><div class="tile"><span class="cond" style="color:var(--red)">${a.expired.length}</span><span class="mut" style="font-size:12px">Expired</span></div><div class="tile"><span class="cond" style="color:var(--amb)">${a.soon.length}</span><span class="mut" style="font-size:12px">Expiring soon</span></div><div class="tile"><span class="cond" style="color:var(--blu)">${a.low.length}</span><span class="mut" style="font-size:12px">Low stock</span></div></div>
+${sect('EXPIRED','--red',a.expired)}${sect('EXPIRING SOON','--amb',a.soon)}${sect('RESUPPLY','--blu',a.low)}
+${n?'':'<div class="empty">Nothing expiring, nothing low. Good to go.</div>'}`}
+
+function vFind(){const q=ui.q.trim().toLowerCase();const res=q?S.items.filter(i=>(i.name+' '+(i.cat||'')+' '+(i.notes||'')).toLowerCase().includes(q)):[];
+ return`<h1 style="font-size:40px">FIND</h1>
+<input type="text" id="q" value="${esc(ui.q)}" placeholder="Where's the…" aria-label="Search all items" autocomplete="off">
+${q?(res.length?`<div class="list">${res.map(i=>itemRow(i,true)).join('')}</div>`:`<div class="empty">Nothing called “${esc(ui.q)}” in any spot.</div>`):`<p class="mut" style="margin:0">Search every spot in every location.</p>`}`}
+
+function vSettings(){return`<h1 style="font-size:40px">SETTINGS</h1>
+<div class="sec"><h2 style="font-size:20px">LOCATIONS</h2><button class="btn sm" data-act="newloc">Add</button></div>
+<div class="list">${S.locations.map(l=>`<div class="row"><button class="main" data-act="editloc" data-id="${l.id}"><span class="nm">${esc(l.name)}</span><span class="mut" style="font-size:12px">${S.spots.filter(s=>s.loc===l.id).length} spots · tap to rename</span></button></div>`).join('')}</div>
+<h2 style="font-size:20px">CATEGORIES</h2>
+<div class="chips">${S.cats.map(c=>`<button class="chip" data-act="delcat" data-v="${esc(c)}" aria-label="Remove ${esc(c)}">${esc(c)} ✕</button>`).join('')}<button class="chip dash" data-act="newcat">+ New</button></div>
+<h2 style="font-size:20px">SITREP</h2>
+<label class="f">Daily sitrep time<input type="time" id="stime" value="${esc(S.settings.time)}"></label>
+<p class="mut" style="margin:-6px 0 0">Reminders at this time come with the iPhone app version. In this web test, open Sitrep anytime.</p>
+<h2 style="font-size:20px">BACKUP</h2>
+<p class="mut" style="margin:-6px 0 0">Your inventory lives only in this browser on this phone. Copy a backup now and then so you don't lose it.</p>
+<div class="two"><button class="btn ghost" data-act="export">Copy backup</button><button class="btn ghost" data-act="import">Restore</button></div>
+<button class="btn warn" data-act="reset">Erase everything</button>
+<p class="mut" style="font-size:12px;margin:0">Invy web test v0.1 · data saved on this device only</p>`}
+
+function vAudit(){const a=ui.audit;const sp=spotById(a.spot);const it=S.items.find(i=>i.id===a.ids[a.i]);
+ if(!it){return`<div class="top"><span></span><button class="ib" data-act="endaudit" aria-label="Close">${svg('x')}</button></div><div class="audit"><span class="cond">ALL SET</span><span class="mut">${esc(sp?.name||'')} is up to date. ${a.gone} item${a.gone===1?'':'s'} cleared.</span></div><button class="btn wide" data-act="endaudit">Done</button>`}
+ return`<div class="top"><span class="mut">${esc(sp.name)} audit · ${a.i+1} of ${a.ids.length}</span><button class="ib" data-act="endaudit" aria-label="Stop audit">${svg('x')}</button></div>
+<div style="height:6px;border-radius:3px;background:var(--line)"><div style="height:6px;border-radius:3px;background:var(--ol);width:${Math.round(a.i/a.ids.length*100)}%"></div></div>
+<div class="audit"><span class="mut">Still have it?</span><span class="cond">${esc(it.name)}</span><span class="mut">${meta(it)}</span>${badge(it)}</div>
+<div class="two"><button class="btn warn" style="min-height:60px;font-size:17px" data-act="agone">Gone</button><button class="btn" style="min-height:60px;font-size:17px" data-act="akeep">Keep</button></div>`}
+
+function nav(){const v=ui.view;const b=(k,ic,l)=>`<button class="${v===k?'on':''}" data-act="go" data-v="${k}" ${v===k?'aria-current="page"':''}>${svg(ic)}${l}</button>`;
+ return`<nav class="nav" aria-label="Main"><div>${b('home','home','Home')}${b('find','find','Find')}<button class="add" data-act="additem" aria-label="Add item">${svg('plus')}</button>${b('sitrep','sit','Sitrep')}${b('settings','gear','Settings')}</div></nav>`}
+
+/* ---------- sheets ---------- */
+function shItem(){const f=ui.form;const isEdit=!!f.id;const usual=Object.values(S.usuals).sort((a,b)=>b.n-a.n).slice(0,10);
+ const spots=S.spots;const catChips=S.cats.map(c=>`<button class="chip ${f.cat===c?'on':''}" data-act="fcat" data-v="${esc(c)}">${esc(c)}</button>`).join('');
+ return`<div class="sh"><h2>${isEdit?'EDIT ITEM':'ADD ITEM'}</h2><button class="ib" data-act="close" aria-label="Close">${svg('x')}</button></div>
+${!isEdit&&usual.length?`<div style="display:flex;flex-direction:column;gap:8px"><span class="mut" style="font-size:13px;font-weight:600">Your usuals · tap to fill in</span><div class="chips scroll">${usual.map(u=>`<button class="chip" data-act="usual" data-v="${esc(u.name.toLowerCase())}">${esc(u.name)}</button>`).join('')}</div></div>`:''}
+<label class="f">Name<input type="text" id="f_name" data-f="name" value="${esc(f.name)}" placeholder="Ground beef" autocomplete="off"></label>
+<label class="f">Storage spot<select data-f="spot">${spots.map(s=>`<option value="${s.id}" ${f.spot===s.id?'selected':''}>${esc(s.name)} · ${esc(locById(s.loc)?.name||'')}</option>`).join('')}</select></label>
+<div style="display:flex;flex-direction:column;gap:8px"><span class="mut" style="font-size:13px;font-weight:600">Category</span><div class="chips">${catChips}<button class="chip dash" data-act="newcat">+ New</button></div></div>
+<div class="two"><label class="f">Quantity<input type="number" inputmode="decimal" data-f="qty" value="${esc(f.qty)}" placeholder="1"></label>
+<label class="f">Unit<select data-f="unit">${UNITS.map(u=>`<option ${f.unit===u?'selected':''}>${u}</option>`).join('')}</select></label></div>
+<div style="display:flex;flex-direction:column;gap:8px"><span class="mut" style="font-size:13px;font-weight:600">Expires</span>
+<div class="chips">${EXP.map(([l,d])=>`<button class="chip ${f.preset===l?'on':''}" data-act="fexp" data-v="${l}">${l}</button>`).join('')}</div>
+<input type="date" data-f="exp" aria-label="Expiration date" value="${esc(f.exp||'')}"></div>
+<div class="two"><label class="f">Low-stock alert at<input type="number" inputmode="decimal" data-f="min" value="${esc(f.min??'')}" placeholder="Optional"></label>
+<label class="f">Notes<input type="text" data-f="notes" value="${esc(f.notes||'')}" placeholder="Optional"></label></div>
+<button class="btn wide" data-act="saveitem">${isEdit?'Save changes':'Save to '+esc(spotById(f.spot)?.name||'spot')}</button>
+${isEdit?`<button class="btn warn wide" data-act="delitem">Delete item</button>`:''}`}
+
+function shSpot(){const f=ui.form;const isEdit=!!f.id;return`<div class="sh"><h2>${isEdit?'SPOT SETTINGS':'ADD SPOT'}</h2><button class="ib" data-act="close" aria-label="Close">${svg('x')}</button></div>
+${isEdit?'':`<div class="chips">${SPOT_SUG.map(s=>`<button class="chip ${f.name===s[0]?'on':''}" data-act="spotsug" data-v="${s[0]}">${s[0]}</button>`).join('')}</div>`}
+<label class="f">Name<input type="text" id="f_name" data-f="name" value="${esc(f.name)}" placeholder="Or type your own: Safe, Bin 3, RV fridge" autocomplete="off"></label>
+<label class="f">Expiration alerts<select data-f="alert">${ALERTS.map(([d,l])=>`<option value="${d}" ${Number(f.alert)===d?'selected':''}>${l}</option>`).join('')}</select></label>
+<label class="chk"><input type="checkbox" data-f="istemp" ${f.istemp?'checked':''}> Temporary (like an ice chest for a trip)</label>
+${f.istemp?`<label class="f">Ends on<input type="date" data-f="temp" value="${esc(f.temp||'')}"></label>`:''}
+<button class="btn wide" data-act="savespot">${isEdit?'Save changes':'Add spot'}</button>
+${isEdit?`<button class="btn warn wide" data-act="delspot">Delete spot and its items</button>`:''}`}
+
+function shName(){const f=ui.form;return`<div class="sh"><h2>${esc(f.title)}</h2><button class="ib" data-act="close" aria-label="Close">${svg('x')}</button></div>
+${f.kind==='cat'?`<div class="chips">${SUG_CATS.filter(c=>!S.cats.includes(c)).map(c=>`<button class="chip" data-act="catsug" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:''}
+<label class="f">Name<input type="text" id="f_name" data-f="name" value="${esc(f.name||'')}" placeholder="${esc(f.ph||'')}" autocomplete="off"></label>
+<button class="btn wide" data-act="savename">Save</button>
+${f.kind==='loc'&&f.id&&S.locations.length>1?`<button class="btn warn wide" data-act="delloc">Delete location</button>`:''}`}
+
+function shBackup(){const f=ui.form;return f.mode==='export'?`<div class="sh"><h2>COPY BACKUP</h2><button class="ib" data-act="close" aria-label="Close">${svg('x')}</button></div>
+<p class="mut" style="margin:0">Copy this and paste it into a note or file you keep somewhere safe. To restore, paste it back in on any phone.</p>
+<textarea readonly id="bk" aria-label="Backup text">${esc(JSON.stringify(S))}</textarea>
+<button class="btn wide" data-act="copy">${f.copied?'Copied':'Copy to clipboard'}</button>`
+:`<div class="sh"><h2>RESTORE</h2><button class="ib" data-act="close" aria-label="Close">${svg('x')}</button></div>
+<p class="mut" style="margin:0">Paste a backup, or pick a backup file. This replaces everything currently in Invy.</p>
+<textarea id="rk" data-f="text" aria-label="Paste backup">${esc(f.text||'')}</textarea>
+<label class="f">Or choose a file<input type="file" id="rfile" accept=".json,.txt,application/json,text/plain"></label>
+${f.err?`<div class="warnbar">${esc(f.err)}</div>`:''}
+<button class="btn wide" data-act="dorestore">Restore</button>`}
+
+/* ---------- render ---------- */
+const app=document.getElementById('app');
+function render(){const keep=document.activeElement&&document.activeElement.id;const V={onboard:vOnboard,home:vHome,spot:vSpot,sitrep:vSitrep,find:vFind,settings:vSettings,audit:vAudit}[ui.view]||vHome;
+ let h=V();if(!['onboard','audit'].includes(ui.view))h+=nav();
+ if(ui.sheet){const SH={item:shItem,spot:shSpot,name:shName,backup:shBackup}[ui.sheet];h+=`<div class="ov" data-act="ovclose"><div class="sheet" role="dialog" aria-modal="true">${SH()}</div></div>`}
+ if(ui.confirm)h+=`<div class="ov" style="align-items:center"><div class="dlg" role="alertdialog" aria-modal="true"><b style="font-size:17px">${esc(ui.confirm.text)}</b>${ui.confirm.sub?`<span class="mut">${esc(ui.confirm.sub)}</span>`:''}<div class="two"><button class="btn ghost" data-act="cno">Cancel</button><button class="btn warn" data-act="cyes">${esc(ui.confirm.yes)}</button></div></div></div>`;
+ if(ui.toast)h+=`<div class="toast" role="status"><span>${esc(ui.toast.text)}</span>${ui.toast.undo?'<button data-act="undo">Undo</button>':''}</div>`;
+ app.innerHTML=h;if(keep){const el=document.getElementById(keep);if(el&&el.focus){el.focus();if(el.setSelectionRange&&el.type==='text'){const n=el.value.length;el.setSelectionRange(n,n)}}}}
+
+let toastT;function toast(text,undo){ui.toast={text,undo};clearTimeout(toastT);toastT=setTimeout(()=>{ui.toast=null;render()},5000)}
+function ask(text,yes,fn,sub){ui.confirm={text,yes,fn,sub}}
+
+function openItem(id){const it=id?S.items.find(i=>i.id===id):null;
+ if(it){ui.form={...it,preset:''}}else{const sp=(ui.view==='spot'&&ui.spot)||curSpots()[0]?.id||S.spots[0]?.id;if(!sp){ui.form={name:'',alert:3};ui.sheet='spot';toast('Add a storage spot first');return}
+  ui.form={name:'',spot:sp,cat:'',qty:'1',unit:'count',exp:'',preset:'None',min:'',notes:''}}ui.sheet='item'}
+function addSample(){const by=n=>S.spots.find(s=>s.name===n);const add=(sp,name,cat,qty,unit,d,min)=>{if(sp)S.items.push({id:uid(),spot:sp.id,name,cat,qty:String(qty),unit,exp:d==null?'':addDays(d),min:min??'',notes:'',added:today()})};
+ const fr=by('Fridge'),fz=by('Freezer'),pa=by('Pantry'),w=by('Emergency water'),van=by('Work van');
+ add(fr,'Chicken thighs','Protein',2,'lb',1);add(fr,'Greek yogurt','Dairy',1,'count',3);add(fr,'Broccoli','Veggies',2,'count',6);add(fr,'Eggs','Protein',12,'count',14,4);add(fr,'Leftover chili','Leftovers',1,'count',-1);
+ add(fz,'Ground beef','Protein',2,'lb',90);add(fz,'Salmon fillets','Protein',4,'count',12);add(pa,'Rice','Misc',5,'lb',365);
+ add(w,'Drinking water','Misc',6,'gal',180,12);add(van,'Cat6 cable','Misc',150,'ft',null,250);
+ ['Chicken thighs','Ground beef','Eggs','Greek yogurt'].forEach(n=>{const it=S.items.find(i=>i.name===n);if(it)rememberUsual(it)})}
+function rememberUsual(it){const k=it.name.trim().toLowerCase();const old=S.usuals[k];S.usuals[k]={name:it.name.trim(),cat:it.cat,qty:it.qty,unit:it.unit,days:it.exp?Math.max(daysUntil(it.exp),0):null,spotName:spotById(it.spot)?.name||'',n:(old?.n||0)+1}}
+
+/* ---------- actions ---------- */
+const A={
+ tmpl(el){const id=el.dataset.id;ui.sel.has(id)?ui.sel.delete(id):ui.sel.add(id)},
+ blank(){ui.sel.clear();A.start()},
+ start(){const loc=S.cur;TEMPLATES.filter(t=>ui.sel.has(t.id)).forEach(t=>t.spots.forEach(n=>{if(!S.spots.some(s=>s.loc===loc&&s.name===n)){const sg=SPOT_SUG.find(x=>x[0]===n);S.spots.push({id:uid(),loc,name:n,alert:alertFor(n),temp:sg&&sg[2]?addDays(7):''})}}));
+  if(ui.sample)addSample();S.onboarded=true;save();ui.view='home'},
+ go(el){ui.view=el.dataset.v;ui.filter='All';window.scrollTo(0,0)},
+ spot(el){ui.spot=el.dataset.id;ui.view='spot';ui.filter='All';window.scrollTo(0,0)},
+ filter(el){ui.filter=el.dataset.v},
+ additem(){openItem(null)},
+ edit(el){openItem(el.dataset.id)},
+ used(el){const i=S.items.findIndex(x=>x.id===el.dataset.id);if(i<0)return;const [it]=S.items.splice(i,1);save();ui.last={it,i};toast(`${it.name} marked used`,true)},
+ undo(){if(ui.last){S.items.splice(ui.last.i,0,ui.last.it);ui.last=null;save()}ui.toast=null},
+ close(){ui.sheet=null;ui.form={}},
+ ovclose(el,e){if(e.target===el)A.close()},
+ fcat(el){ui.form.cat=ui.form.cat===el.dataset.v?'':el.dataset.v},
+ fexp(el){const p=EXP.find(x=>x[0]===el.dataset.v);ui.form.preset=p[0];ui.form.exp=p[1]==null?'':addDays(p[1])},
+ usual(el){const u=S.usuals[el.dataset.v];if(!u)return;const f=ui.form;Object.assign(f,{name:u.name,cat:u.cat,qty:u.qty,unit:u.unit});
+  if(u.days!=null){f.exp=addDays(u.days);const p=EXP.find(x=>x[1]===u.days);f.preset=p?p[0]:''}else{f.exp='';f.preset='None'}
+  if(!f.id&&!(ui.view==='spot')&&u.spotName){const sp=S.spots.find(s=>s.name===u.spotName&&s.loc===S.cur);if(sp)f.spot=sp.id}},
+ saveitem(){const f=ui.form;const name=(f.name||'').trim();if(!name){ui.focusName=true;toast('Give it a name first');return}
+  const rec={id:f.id||uid(),spot:f.spot,name,cat:f.cat||'',qty:f.qty===''?'':String(f.qty),unit:f.unit||'count',exp:f.exp||'',min:f.min===''||f.min==null?'':String(f.min),notes:(f.notes||'').trim(),added:f.added||today()};
+  if(f.id){const i=S.items.findIndex(x=>x.id===f.id);if(i>=0)S.items[i]=rec}else{S.items.push(rec);rememberUsual(rec)}
+  save();ui.sheet=null;ui.form={};toast(f.id?'Saved':`Added ${name} to ${spotById(rec.spot)?.name||'spot'}`)},
+ delitem(){const id=ui.form.id;ask('Delete this item?','Delete',()=>{S.items=S.items.filter(i=>i.id!==id);save();ui.sheet=null;ui.form={}})},
+ addspot(){ui.form={name:'',alert:3,istemp:false,temp:''};ui.sheet='spot'},
+ editspot(){const sp=spotById(ui.spot);ui.form={...sp,istemp:!!sp.temp};ui.sheet='spot'},
+ spotsug(el){const s=SPOT_SUG.find(x=>x[0]===el.dataset.v);Object.assign(ui.form,{name:s[0],alert:s[1],istemp:!!s[2],temp:s[2]?addDays(7):''})},
+ savespot(){const f=ui.form;const name=(f.name||'').trim();if(!name){toast('Give the spot a name');return}
+  const rec={id:f.id||uid(),loc:f.loc||S.cur,name,alert:Number(f.alert)||0,temp:f.istemp?(f.temp||addDays(7)):''};
+  if(f.id){const i=S.spots.findIndex(s=>s.id===f.id);S.spots[i]=rec}else S.spots.push(rec);save();ui.sheet=null;ui.form={};if(!f.id)toast(`${name} added`)},
+ delspot(){const id=ui.form.id;const n=itemsIn(id).length;ask('Delete this spot?','Delete',()=>{S.spots=S.spots.filter(s=>s.id!==id);S.items=S.items.filter(i=>i.spot!==id);save();ui.sheet=null;ui.form={};ui.view='home'},n?`Its ${n} item${n===1?'':'s'} will be deleted too.`:'')},
+ newloc(){ui.form={kind:'loc',title:'NEW LOCATION',name:'',ph:'Cabin, Work, Mom\'s place'};ui.sheet='name'},
+ editloc(el){const l=locById(el.dataset.id);ui.form={kind:'loc',title:'LOCATION',id:l.id,name:l.name};ui.sheet='name'},
+ newcat(){ui.prevForm=ui.sheet==='item'?ui.form:null;ui.form={kind:'cat',title:'NEW CATEGORY',name:'',ph:'Meal prep'};ui.sheet='name'},
+ catsug(el){ui.form.name=el.dataset.v;A.savename()},
+ savename(){const f=ui.form;const name=(f.name||'').trim();if(!name){toast('Type a name first');return}
+  if(f.kind==='loc'){if(f.id)locById(f.id).name=name;else{const L={id:uid(),name};S.locations.push(L);S.cur=L.id;ui.view='home'}}
+  else if(f.kind==='cat'){if(!S.cats.some(c=>c.toLowerCase()===name.toLowerCase()))S.cats.push(name);if(ui.prevForm){ui.form={...ui.prevForm,cat:name};ui.prevForm=null;ui.sheet='item';save();return}}
+  save();ui.sheet=null;ui.form={}},
+ delloc(){const id=ui.form.id;ask('Delete this location?','Delete',()=>{const sp=S.spots.filter(s=>s.loc===id).map(s=>s.id);S.items=S.items.filter(i=>!sp.includes(i.spot));S.spots=S.spots.filter(s=>s.loc!==id);S.locations=S.locations.filter(l=>l.id!==id);if(S.cur===id)S.cur=S.locations[0].id;save();ui.sheet=null;ui.form={}},'All of its spots and items will be deleted too.')},
+ delcat(el){const c=el.dataset.v;ask(`Remove “${c}”?`,'Remove',()=>{S.cats=S.cats.filter(x=>x!==c);save()},'Items in it keep their other details.')},
+ export(){ui.form={mode:'export'};ui.sheet='backup'},
+ import(){ui.form={mode:'import',text:''};ui.sheet='backup'},
+ async copy(){try{await navigator.clipboard.writeText(JSON.stringify(S));ui.form.copied=true}catch(e){const t=document.getElementById('bk');if(t){t.focus();t.select()}toast('Select all and copy the text above')}render()},
+ dorestore(){try{const o=JSON.parse(ui.form.text||'');if(!o||o.v!==1||!Array.isArray(o.items)||!Array.isArray(o.spots))throw 0;ask('Replace everything with this backup?','Restore',()=>{S=o;S.onboarded=true;save();ui.sheet=null;ui.form={};ui.view='home';toast('Backup restored')})}catch(e){ui.form.err='That doesn\'t look like an Invy backup.'}},
+ reset(){ask('Erase everything in Invy?','Erase',()=>{S=fresh();save();ui.view='onboard';ui.sel=new Set(['kitchen'])},'This can\'t be undone. Copy a backup first if you want one.')},
+ audit(){const ids=itemsIn(ui.spot).sort((a,b)=>(a.exp||'9')<(b.exp||'9')?-1:1).map(i=>i.id);ui.audit={spot:ui.spot,ids,i:0,gone:0};ui.view='audit'},
+ akeep(){ui.audit.i++},
+ agone(){const a=ui.audit;S.items=S.items.filter(i=>i.id!==a.ids[a.i]);a.gone++;a.i++;save()},
+ endaudit(){ui.view='spot';ui.audit=null},
+ cno(){ui.confirm=null},
+ cyes(){const f=ui.confirm.fn;ui.confirm=null;f()}
+};
+
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el||el.tagName==='INPUT')return;const k=el.dataset.act;if(!A[k])return;if(k==='ovclose'&&e.target!==el)return;
+ const r=A[k](el,e);if(r&&r.then)return;render();if(ui.focusName){ui.focusName=false;document.getElementById('f_name')?.focus()}});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.act==='sample'){ui.sample=t.checked;return}
+ if(t.id==='loc'){if(t.value==='__new'){A.newloc();render()}else{S.cur=t.value;save();render()}return}
+ if(t.id==='stime'){S.settings.time=t.value||'08:00';save();return}
+ if(t.id==='rfile'&&t.files[0]){t.files[0].text().then(x=>{ui.form.text=x;ui.form.err='';render()});return}
+ if(t.dataset.f){if(t.type==='checkbox'){ui.form[t.dataset.f]=t.checked;render()}else{ui.form[t.dataset.f]=t.value;if(t.dataset.f==='exp')ui.form.preset='';if(['spot','exp'].includes(t.dataset.f))render()}}});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){ui.q=t.value;render();return}if(t.dataset.f&&t.type!=='checkbox')ui.form[t.dataset.f]=t.value});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(ui.sheet||ui.confirm)){ui.confirm?ui.confirm=null:A.close();render()}if(e.key==='Enter'&&e.target.id==='f_name'){e.preventDefault();const k={item:'saveitem',spot:'savespot',name:'savename'}[ui.sheet];if(k){A[k]();render()}}});
+render();
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+}
+</script>
+</body>
+</html>
